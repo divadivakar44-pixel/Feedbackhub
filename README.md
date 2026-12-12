@@ -23,6 +23,22 @@ cd my-saas
 
 ---
 
+## First run
+
+```bash
+cp .env.example .env          # set DB_PASSWORD and SECRET_KEY (>= 32 chars) at minimum
+cd frontend && npm install    # generates package-lock.json
+git add package-lock.json && git commit -m "chore: add frontend lockfile"
+```
+
+Commit `frontend/package-lock.json`: until it exists, the frontend Docker build and CI fall back
+to `npm install`; once it is committed they use the reproducible `npm ci`.
+
+Backend dev/test dependencies live in `backend/requirements-dev.txt`
+(`pip install -r backend/requirements-dev.txt`); `requirements.txt` is runtime only.
+
+---
+
 ## What You Get
 
 - FastAPI backend with JWT + Google OAuth
