@@ -7,6 +7,7 @@ from logging.config import fileConfig
 from sqlalchemy import engine_from_config, pool
 
 from alembic import context
+from app.config import normalize_database_url
 from app.models import Base
 
 config = context.config
@@ -18,7 +19,7 @@ logger = logging.getLogger("alembic.env")
 database_url = os.environ.get("DATABASE_URL")
 if not database_url:
     raise RuntimeError("DATABASE_URL environment variable is required for migrations")
-config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
+config.set_main_option("sqlalchemy.url", normalize_database_url(database_url).replace("%", "%%"))
 
 target_metadata = Base.metadata
 

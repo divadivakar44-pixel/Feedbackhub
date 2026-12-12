@@ -8,6 +8,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 MIN_SECRET_KEY_LENGTH = 32
 
 
+def normalize_database_url(url: str) -> str:
+    """Map postgresql:// and postgres:// to the psycopg2 driver we install."""
+    for prefix in ("postgresql://", "postgres://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg2://" + url[len(prefix) :]
+    return url
+
+
 class Settings(BaseSettings):
     """Typed application settings; no secrets are hardcoded."""
 
@@ -22,6 +30,12 @@ class Settings(BaseSettings):
     GOOGLE_CLIENT_SECRET: str = ""
     ANTHROPIC_API_KEY: str = ""
     FRONTEND_URL: str = "http://localhost:5173"
+
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def _use_psycopg2_driver(cls, v: str) -> str:
+        """Pin plain postgresql:// URLs to psycopg2 (SQLAlchemy 2.1 defaults to psycopg3)."""
+        return normalize_database_url(v)
 
     @field_validator("SECRET_KEY")
     @classmethod

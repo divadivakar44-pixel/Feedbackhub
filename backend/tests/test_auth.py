@@ -280,3 +280,11 @@ def test_login_unknown_email_still_verifies_dummy_hash(client):
     with patch("app.services.auth_service.verify_password", return_value=False) as vp:
         r = client.post(f"{BASE}/login", data={"username": "ghost@test.com", "password": "x" * 9})
     assert r.status_code == 401 and vp.called
+
+
+def test_database_url_uses_psycopg2_driver() -> None:
+    from app.config import normalize_database_url
+
+    assert normalize_database_url("postgresql://u:p@h/db") == "postgresql+psycopg2://u:p@h/db"
+    assert normalize_database_url("postgres://u:p@h/db") == "postgresql+psycopg2://u:p@h/db"
+    assert normalize_database_url("sqlite:///x.db") == "sqlite:///x.db"
