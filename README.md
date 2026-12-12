@@ -8,8 +8,8 @@
 
 ```bash
 # 1. Clone
-git clone https://github.com/manojkanur/MicroSaaS-Template-Private.git my-saas
-cd my-saas
+git clone https://github.com/divadivakar44-pixel/Feedbackhub.git feedbackhub
+cd feedbackhub
 
 # 2. Define your product
 # Edit INITIAL.md with your product details
