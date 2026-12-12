@@ -1,0 +1,29 @@
+# HTTPS behind an existing Traefik (docker provider, entrypoint "websecure",
+# cert resolver "letsencrypt"). Usage on the server:
+#   docker compose -f docker-compose.yml -f docker-compose.traefik.yml up --build -d
+# Set APP_HOST in .env (e.g. feedbackhub.example.com) plus
+#   FRONTEND_URL=https://$APP_HOST and VITE_API_URL=https://$APP_HOST
+# One hostname: /api/* and /health go to the backend, everything else to the frontend.
+services:
+  backend:
+    ports: !reset []
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.feedbackhub-api.rule: "Host(`${APP_HOST:?set APP_HOST in .env}`) && (PathPrefix(`/api/`) || Path(`/health`))"
+      traefik.http.routers.feedbackhub-api.entrypoints: websecure
+      traefik.http.routers.feedbackhub-api.tls.certresolver: letsencrypt
+      traefik.http.routers.feedbackhub-api.priority: "100"
+      traefik.http.routers.feedbackhub-api.middlewares: feedbackhub-sts
+      traefik.http.services.feedbackhub-api.loadbalancer.server.port: "8000"
+      traefik.http.middlewares.feedbackhub-sts.headers.stsSeconds: "31536000"
+      traefik.http.middlewares.feedbackhub-sts.headers.contentTypeNosniff: "true"
+  frontend:
+    ports: !reset []
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.feedbackhub-web.rule: "Host(`${APP_HOST:?set APP_HOST in .env}`)"
+      traefik.http.routers.feedbackhub-web.entrypoints: websecure
+      traefik.http.routers.feedbackhub-web.tls.certresolver: letsencrypt
+      traefik.http.routers.feedbackhub-web.priority: "10"
+      traefik.http.routers.feedbackhub-web.middlewares: feedbackhub-sts
+      traefik.http.services.feedbackhub-web.loadbalancer.server.port: "80"
